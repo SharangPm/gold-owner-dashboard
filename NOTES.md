@@ -31,7 +31,5 @@ minus payments (payments are in the invoice currency) until paid; overdue when
 `due_date` is before today. Returns are settled separately, so they never reduce what
 a client owes. Days/months use Dubai time (UTC+4) on the UTC timestamps.
 
-**Where I used AI.** AI helped scaffold the app, generate the sample dataset, draft the
-UI and these notes. The business rules, calculation logic and tests were checked by
-hand against the brief; the tests pin down VAT exclusion, returns, FX conversion,
-Dubai day boundaries, owed/overdue maths, and gold/silver separation.
+**Where I used AI.** AI helped scaffold the app, generate the sample dataset, the business rules, calculation logic and tests were checked by
+hand against the brief; the tests pin down VAT exclusion, returns, FX conversion, Dubai day boundaries, owed/overdue maths, and gold/silver separation.
