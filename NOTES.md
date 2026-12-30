@@ -6,7 +6,11 @@ Did cash actually come in? What must I chase today?* Those are the four big numb
 Below them: branches (where is it working?), "Deal with today" (actions, not data),
 metal sold with gold and silver kept separate, and who owes the most. Every figure is
 tappable and opens the exact invoices/payments behind it, adding up to the figure —
-trust without a report. On a laptop it fits one screen; on a phone it stacks.
+trust without a report. It is styled like a printed morning statement — one plain-English
+verdict sentence first, then the numbers — because the owner reads paper, not dashboards.
+A 14-day revenue strip and an overdue-ageing split (a week late vs a month late) tell him
+whether yesterday was normal and how stale the chasing list is. On a laptop it fits one
+screen; on a phone it stacks.
 
 **What I left out.** Purchases, VAT, inventory valuation, staff performance, charts for
 their own sake, and anything needing a date-range picker. The owner can ask the

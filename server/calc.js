@@ -52,6 +52,18 @@ export function buildDashboard({invoices,payments,branches,today}){
  const weakest=[...branchRows].sort((a,b)=>a.yesterday-b.yesterday)[0];
  if(weakest) actions.push({level:'watch',title:`Check ${weakest.name} branch`,detail:`Lowest revenue yesterday. Ask the branch head what changed — stock, staffing or footfall.`,drill:'revenueYesterday'});
  if(drills.returnsMonth.length) actions.push({level:'watch',title:'Review returns',detail:`${drills.returnsMonth.length} returns this month. Check the largest for a quality or pricing pattern.`,drill:'returnsMonth'});
- return{today,yesterday,totals,drills,branchRows,weights,topDebtors,actions:actions.slice(0,4),
+ // Last 14 days of revenue, so the owner can see the shape of the fortnight.
+ const series=Array.from({length:14},(_,n)=>{const date=addDays(yesterday,n-13);
+   return{date,revenue:sum(revRows(d=>d===date))}});
+ // How stale the overdue money is — a week late is a phone call, a month late is a problem.
+ const ageDays=i=>Math.round((new Date(today)-new Date(i.due_date))/86400e3);
+ const ageing=[['1–7 days late',x=>ageDays(x.i)<=7],['8–30 days late',x=>ageDays(x.i)>7&&ageDays(x.i)<=30],
+   ['Over a month late',x=>ageDays(x.i)>30]].map(([label,pred])=>{
+   const list=owedInvoices.filter(x=>x.i.due_date<today&&pred(x));
+   return{label,count:list.length,amount:Math.round(list.reduce((s,x)=>s+x.remaining,0))}});
+ const salesYesterday=drills.revenueYesterday.filter(r=>r.label==='Sale').length;
+ return{today,yesterday,totals,drills,branchRows,weights,topDebtors,actions:actions.slice(0,4),series,ageing,
+   stats:{salesYesterday,overdueCount:drills.overdue.length,dueSoonCount:drills.dueSoon.length,
+     returnsCount:drills.returnsMonth.length},
    monthChangePct:totals.revenuePrevMonth?Math.round((totals.revenueMonth/totals.revenuePrevMonth-1)*100):null};
 }

@@ -1,5 +1,5 @@
-# Gold & Silver Owner Dashboard
-One-screen morning page for a non-technical owner: yesterday/month revenue, cash
+# The Morning Ledger — Gold & Silver Owner Dashboard
+One-screen morning page, styled like a printed statement: for a non-technical owner: yesterday/month revenue, cash
 collected, overdue money to chase, branch performance, metal sold, top debtors.
 Tap any figure to see the invoices behind it.
 

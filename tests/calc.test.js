@@ -16,3 +16,8 @@ test('owed uses total_amount minus payments in invoice currency; overdue after d
 test('gold and silver weights never added together',()=>{
  const d=buildDashboard({today:'2026-12-30',branches,payments:[],invoices:[inv({}),inv({id:'I2',metal:'silver',weight_grams:500})]});
  assert.equal(d.weights.gold.yesterday,10); assert.equal(d.weights.silver.yesterday,500);});
+test('series covers 14 days ending yesterday; ageing buckets overdue by staleness',()=>{
+ const d=buildDashboard({today:'2026-12-30',branches,payments:[],invoices:[inv({}),inv({id:'I2',due_date:'2026-12-01'})]});
+ assert.equal(d.series.length,14); assert.equal(d.series[13].date,'2026-12-29');
+ assert.equal(d.ageing.reduce((s,a)=>s+a.count,0),2);
+ assert.equal(d.stats.overdueCount,2);});
