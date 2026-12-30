@@ -1,0 +1,57 @@
+// Pure calculations. All money returned in AED. Dubai = UTC+4.
+export const dubaiDate = iso => new Date(new Date(iso).getTime()+4*3600e3).toISOString().slice(0,10);
+export const addDays=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+export const revenueAED = i => (i.type==='sale'?1:i.type==='sale_return'?-1:0)*(+i.metal_amount + +i.making_amount)*+i.fx_rate_to_aed;
+const completed=i=>i.status==='completed';
+export function buildDashboard({invoices,payments,branches,today}){
+ const yesterday=addDays(today,-1), monthStart=today.slice(0,8)+'01';
+ const prevMonthStart=addDays(monthStart,-1).slice(0,8)+'01';
+ const prevSameDay=addDays(prevMonthStart, (+yesterday.slice(8))-1);
+ const branchName=id=>branches.find(b=>b.id===id)?.name||id;
+ const invById=Object.fromEntries(invoices.map(i=>[i.id,i]));
+ const paidBy={}; payments.forEach(p=>paidBy[p.invoice_id]=(paidBy[p.invoice_id]||0)+ +p.amount);
+ const row=(i,amount,label)=>({id:i.id,date:dubaiDate(i.created_at),branch:branchName(i.branch_id),client:i.client_name,label,amountAED:Math.round(amount*100)/100});
+ const revRows=pred=>invoices.filter(i=>completed(i)&&(i.type==='sale'||i.type==='sale_return')&&pred(dubaiDate(i.created_at)))
+   .map(i=>row(i,revenueAED(i),i.type==='sale_return'?'Sale return':'Sale')).sort((a,b)=>b.date.localeCompare(a.date));
+ const cashRows=pred=>payments.filter(p=>pred(dubaiDate(p.paid_at))&&invById[p.invoice_id])
+   .map(p=>{const i=invById[p.invoice_id];return{id:p.id,date:dubaiDate(p.paid_at),branch:branchName(i.branch_id),client:i.client_name,label:'Payment for '+i.id,amountAED:Math.round(+p.amount*+i.fx_rate_to_aed*100)/100}})
+   .sort((a,b)=>b.date.localeCompare(a.date));
+ const owedInvoices=invoices.filter(i=>completed(i)&&i.type==='sale')
+   .map(i=>({i,remaining:(+i.total_amount-(paidBy[i.id]||0))*+i.fx_rate_to_aed}))
+   .filter(x=>x.remaining>0.01);
+ const owedRows=list=>list.map(({i,remaining})=>({...row(i,remaining,i.due_date<today?'Overdue since '+i.due_date:'Due '+i.due_date)})).sort((a,b)=>b.amountAED-a.amountAED);
+ const sum=rows=>Math.round(rows.reduce((s,r)=>s+r.amountAED,0)*100)/100;
+ const drills={
+  revenueYesterday:revRows(d=>d===yesterday),
+  revenueMonth:revRows(d=>d>=monthStart&&d<today),
+  revenuePrevMonth:revRows(d=>d>=prevMonthStart&&d<=prevSameDay),
+  cashYesterday:cashRows(d=>d===yesterday),
+  cashMonth:cashRows(d=>d>=monthStart&&d<today),
+  owed:owedRows(owedInvoices),
+  overdue:owedRows(owedInvoices.filter(x=>x.i.due_date<today)),
+  dueSoon:owedRows(owedInvoices.filter(x=>x.i.due_date>=today&&x.i.due_date<=addDays(today,7))),
+  returnsMonth:invoices.filter(i=>completed(i)&&i.type==='sale_return'&&dubaiDate(i.created_at)>=monthStart&&dubaiDate(i.created_at)<today)
+    .map(i=>row(i,-revenueAED(i),'Return')).sort((a,b)=>b.amountAED-a.amountAED),
+ };
+ const branchRows=branches.map(b=>{
+   const y=revRows(d=>d===yesterday).filter(r=>r.branch===b.name);
+   const m=invoices.filter(i=>i.branch_id===b.id&&completed(i)&&(i.type==='sale'||i.type==='sale_return')&&dubaiDate(i.created_at)>=monthStart&&dubaiDate(i.created_at)<today);
+   return{name:b.name,city:b.city,yesterday:sum(y),month:Math.round(m.reduce((s,i)=>s+revenueAED(i),0)),sales:m.filter(i=>i.type==='sale').length};
+ }).sort((a,b)=>b.month-a.month);
+ const weights={};
+ for(const metal of ['gold','silver']){
+   const sel=pred=>invoices.filter(i=>completed(i)&&i.type==='sale'&&i.metal===metal&&pred(dubaiDate(i.created_at))).reduce((s,i)=>s+ +i.weight_grams,0);
+   weights[metal]={yesterday:Math.round(sel(d=>d===yesterday)),month:Math.round(sel(d=>d>=monthStart&&d<today))};
+ }
+ const debtors={}; owedInvoices.forEach(({i,remaining})=>{debtors[i.client_name]=(debtors[i.client_name]||0)+remaining});
+ const topDebtors=Object.entries(debtors).map(([client,amount])=>({client,amount:Math.round(amount)})).sort((a,b)=>b.amount-a.amount).slice(0,4);
+ const totals=Object.fromEntries(Object.entries(drills).map(([k,v])=>[k,sum(v)]));
+ const actions=[];
+ if(totals.overdue>0) actions.push({level:'urgent',title:'Chase overdue money',detail:`${drills.overdue.length} invoices overdue. Start with ${drills.overdue[0].client} (${drills.overdue[0].id}).`,drill:'overdue'});
+ if(totals.dueSoon>0) actions.push({level:'today',title:'Payments due this week',detail:`${drills.dueSoon.length} unpaid invoices fall due in the next 7 days — confirm payment dates now.`,drill:'dueSoon'});
+ const weakest=[...branchRows].sort((a,b)=>a.yesterday-b.yesterday)[0];
+ if(weakest) actions.push({level:'watch',title:`Check ${weakest.name} branch`,detail:`Lowest revenue yesterday. Ask the branch head what changed — stock, staffing or footfall.`,drill:'revenueYesterday'});
+ if(drills.returnsMonth.length) actions.push({level:'watch',title:'Review returns',detail:`${drills.returnsMonth.length} returns this month. Check the largest for a quality or pricing pattern.`,drill:'returnsMonth'});
+ return{today,yesterday,totals,drills,branchRows,weights,topDebtors,actions:actions.slice(0,4),
+   monthChangePct:totals.revenuePrevMonth?Math.round((totals.revenueMonth/totals.revenuePrevMonth-1)*100):null};
+}
