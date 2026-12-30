@@ -211,7 +211,9 @@ function App() {
     <main>
       <header className="masthead">
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true">Au</span>
+          <span className="brand-mark" aria-hidden="true">
+            <img src="/gold-bars.jpg" alt="" />
+          </span>
           <div>
             <p className="eyebrow">The Morning Ledger</p>
             <h1>Good morning.</h1>
@@ -338,7 +340,10 @@ function App() {
 
       <footer className="colophon">
         Tap any figure to see the invoices behind it — they always add up.
-        Revenue excludes VAT and purchases. Days run on Dubai time.
+        Revenue excludes VAT and purchases. Days run on Dubai time.{' '}
+        <a href="https://commons.wikimedia.org/wiki/File:400-oz-Gold-Bars-AB-01.jpg">
+          Gold photo: Andrzej Barabasz (CC BY-SA, cropped)
+        </a>
       </footer>
 
       {drill && (
