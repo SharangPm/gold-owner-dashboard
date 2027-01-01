@@ -1,5 +1,5 @@
-id,name,city
-B1,Deira,Dubai
-B2,Gold Souk,Dubai
-B3,Abu Dhabi Corniche,Abu Dhabi
-B4,Sharjah Central,Sharjah
+id,name,city,opened_on
+1,Harbour Branch,Dubai,2025-01-01
+2,City Branch,Dubai,2025-01-01
+3,Airport Branch,Sharjah,2026-10-05
+4,Marina Branch,Abu Dhabi,2026-11-20

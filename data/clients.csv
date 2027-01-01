@@ -1,0 +1,41 @@
+id,code,name,type,country
+1,C-1001,Oakline Bullion,B2B,Oman
+2,C-1002,Eastwind Metals,B2B,Saudi Arabia
+3,C-1003,Starling Bullion,B2B,Saudi Arabia
+4,C-1004,Sunpeak Metals,B2B,Oman
+5,C-1005,Maple Court Jewellers,B2B,United Arab Emirates
+6,C-1006,Oakline Ornaments,B2B,
+7,C-1007,Greenfield Gold House,B2B,United Arab Emirates
+8,C-1008,Highmoor Bullion,B2B,Saudi Arabia
+9,C-1009,Redstone Bullion,B2B,United Arab Emirates
+10,C-1010,Maple Court Gold House,B2B,India
+11,C-1011,Northgate Jewellers,B2B,United Arab Emirates
+12,C-1012,Starling Gold House,B2B,United Arab Emirates
+13,C-1013,Silver Fern Metals,B2B,India
+14,C-1014,Eastwind Gold House,B2B,United Arab Emirates
+15,C-1015,Riverbend Gold House,B2B,United Arab Emirates
+16,C-1016,Maple Court Ornaments,B2B,
+17,C-1017,Starling Metals,B2B,United Arab Emirates
+18,C-1018,Highmoor Jewellers,B2B,United Arab Emirates
+19,C-1019,Whitecliff Metals,B2B,United Arab Emirates
+20,C-1020,Oakline Metals,B2B,United Arab Emirates
+21,C-1021,Sunpeak Ornaments,B2B,Saudi Arabia
+22,C-1022,Eastwind Jewellers,B2B,Oman
+23,C-1023,Riverbend Bullion,B2B,India
+24,C-1024,Redstone Gold House,B2B,Oman
+25,C-1025,Greenfield Metals,B2B,
+26,C-1026,Blue Harbour Metals,B2B,United Arab Emirates
+27,C-1027,Copperleaf Metals,B2B,United Arab Emirates
+28,C-1028,Copperleaf Jewellers,B2B,United Arab Emirates
+29,C-1029,Adam Reed,B2C,United Arab Emirates
+30,C-1030,Lina Farrow,B2C,
+31,C-1031,Omar Vance,B2C,India
+32,C-1032,Maya Holt,B2C,United Arab Emirates
+33,C-1033,Theo Lark,B2C,India
+34,C-1034,Sara Quill,B2C,United Arab Emirates
+35,C-1035,Ivan Moss,B2C,United Arab Emirates
+36,C-1036,Nora Finch,B2C,United Arab Emirates
+37,C-1037,Karim Dale,B2C,
+38,C-1038,Elsa Boone,B2C,India
+39,C-1039,Rafi Stone,B2C,India
+40,C-1040,Tara Wynn,B2C,United Arab Emirates

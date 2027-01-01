@@ -18,18 +18,18 @@ I excluded purchases, VAT reporting, inventory valuation, staff performance, unn
 
 ## 3. Three things the owner should do today
 
-Based on the sample dataset, the dashboard highlights:
+Based on the supplied data (today = 26 Nov 2026), the dashboard highlights:
 
-1. Follow up on overdue invoices, starting with the customer having the largest outstanding balance.
-2. Confirm payment dates for invoices approaching their due dates.
-3. Investigate the branch with the weakest performance yesterday and identify possible reasons, such as stock, staffing or customer footfall.
+1. Chase the AED 1.89m overdue across 10 invoices, starting with Highmoor Bullion (invoice SI-1-00385; AED 1.07m owed in total) — yesterday's AED 579k revenue brought in no cash at all.
+2. Confirm payment dates for the 2 unpaid invoices (AED 394k) falling due in the next 7 days, before they join the overdue list.
+3. Ask why Marina Branch (Abu Dhabi, opened 20 Nov) has not sold anything yet, and why City and Airport branches sold nothing yesterday while Harbour did all of yesterday's trade.
 
 These recommendations are generated from the loaded business data.
 
 ## 4. Assumptions
 
-- Input data comes from `data/today.txt`, `branches.csv`, `invoices.csv` and `payments.csv`, following the documented README structure.
-- Data is loaded into SQLite at application startup.
+- Input data comes from `data/today.txt`, `branches.csv`, `clients.csv`, `invoices.csv`, `invoice_lines.csv` and `payments.csv`, following the documented README structure. Replacing those files is enough for another company — no code change.
+- Data is loaded into SQLite at application startup and joined in SQL (invoices to clients and invoice lines). Cancelled/draft invoices count for nothing; metal weights come from invoice lines, gold and silver kept separate.
 - Revenue = completed sales (metal + making charges) minus completed returns, converted into AED using each invoice's `fx_rate_to_aed`. VAT and purchases are excluded.
 - Outstanding balance = invoice total minus payments received, with payments calculated in the original invoice currency.
 - Returns are settled separately and do not directly reduce customer outstanding balances.
